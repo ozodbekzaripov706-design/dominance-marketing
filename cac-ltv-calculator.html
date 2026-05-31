@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAC & LTV Kalkulyator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f5;
+    --muted: rgba(240,240,245,0.45);
+    --purple: #7c6cfa;
+    --purple-light: #a89bfc;
+    --teal: #2ddcb0;
+    --teal-dark: #1aaf8a;
+    --coral: #ff6b6b;
+    --amber: #ffc654;
+    --green: #4ade80;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    background: var(--surface);
+    padding: 2rem 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,108,250,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(45,220,176,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,108,250,0.15);
+    border: 1px solid rgba(124,108,250,0.3);
+    color: var(--purple-light);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--purple);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  h1 span { color: var(--teal); }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .content { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .card-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.purple { background: rgba(124,108,250,0.15); }
+  .card-icon.teal { background: rgba(45,220,176,0.12); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 11px 70px 11px 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .input-wrap input:focus {
+    border-color: var(--purple);
+  }
+
+  .input-suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+
+  .metric.highlight-purple { border-color: rgba(124,108,250,0.4); }
+  .metric.highlight-teal { border-color: rgba(45,220,176,0.35); }
+  .metric.highlight-amber { border-color: rgba(255,198,84,0.4); }
+
+  .metric-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .metric-value.purple { color: var(--purple-light); }
+  .metric-value.teal { color: var(--teal); }
+  .metric-value.amber { color: var(--amber); }
+
+  .metric-unit {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .result-card {
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    border: 1px solid transparent;
+    transition: all 0.4s ease;
+  }
+
+  .result-card.danger {
+    background: rgba(255,107,107,0.08);
+    border-color: rgba(255,107,107,0.25);
+  }
+  .result-card.warning {
+    background: rgba(255,198,84,0.08);
+    border-color: rgba(255,198,84,0.25);
+  }
+  .result-card.good {
+    background: rgba(45,220,176,0.08);
+    border-color: rgba(45,220,176,0.25);
+  }
+  .result-card.great {
+    background: rgba(124,108,250,0.1);
+    border-color: rgba(124,108,250,0.3);
+  }
+
+  .result-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .result-emoji {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .result-card.danger .result-title { color: var(--coral); }
+  .result-card.warning .result-title { color: var(--amber); }
+  .result-card.good .result-title { color: var(--teal); }
+  .result-card.great .result-title { color: var(--purple-light); }
+
+  .result-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .zones {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .zone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    opacity: 0.45;
+  }
+
+  .zone.active { opacity: 1; border-color: var(--border2); }
+  .zone.active.z-danger { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.3); }
+  .zone.active.z-warning { background: rgba(255,198,84,0.08); border-color: rgba(255,198,84,0.3); }
+  .zone.active.z-good { background: rgba(45,220,176,0.08); border-color: rgba(45,220,176,0.3); }
+  .zone.active.z-great { background: rgba(124,108,250,0.1); border-color: rgba(124,108,250,0.3); }
+
+  .zone-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .z-danger .zone-dot { background: var(--coral); }
+  .z-warning .zone-dot { background: var(--amber); }
+  .z-good .zone-dot { background: var(--teal); }
+  .z-great .zone-dot { background: var(--purple-light); }
+
+  .zone-range {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    width: 44px;
+  }
+
+  .z-danger .zone-range { color: var(--coral); }
+  .z-warning .zone-range { color: var(--amber); }
+  .z-good .zone-range { color: var(--teal); }
+  .z-great .zone-range { color: var(--purple-light); }
+
+  .zone-text { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .zone.active .zone-text { color: var(--text); }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.25rem 0;
+  }
+
+  .formula-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .formula-row:last-child { margin-bottom: 0; }
+
+  .formula-label {
+    font-size: 11px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .formula-eq {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate { animation: fadeIn 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Dominance Marketing</div>
+  <h1>CAC & <span>LTV</span><br>Hisoblash</h1>
+  <p class="hero-sub">Marketingga tikayotgan pulingiz foydami yoki zarar? Hoziroq bilib oling.</p>
+</div>
+
+<div class="content">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon purple">💸</div>
+      <div>
+        <div class="card-title">CAC — Mijoz jalb qilish xarajati</div>
+        <div class="card-subtitle">Bitta mijozni olish uchun qancha sarfladingiz?</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jami marketing xarajati</label>
+      <div class="input-wrap">
+        <input type="number" id="adSpend" value="5000000" oninput="calc()">
+        <span class="input-suffix">so'm</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jalb qilingan mijozlar soni</label>
+      <div class="input-wrap">
+        <input type="number" id="newClients" value="10" oninput="calc()">
+        <span class="input-suffix">kishi</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">📈</div>
+      <div>
+        <div class="card-title">LTV — Umrbod mijoz qiymati</div>
+        <div class="card-subtitle">Bitta mijoz qancha daromad keltiradi?</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Xizmat/kurs narxi</label>
+        <div class="input-wrap">
+          <input type="number" id="price" value="500000" oninput="calc()">
+          <span class="input-suffix">so'm</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Xaridlar soni</label>
+        <div class="input-wrap">
+          <input type="number" id="purchases" value="1" oninput="calc()">
+          <span class="input-suffix">marta</span>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Mijoz qolish muddati</label>
+      <div class="input-wrap">
+        <input type="number" id="months" value="6" oninput="calc()">
+        <span class="input-suffix">oy</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric highlight-purple">
+      <div class="metric-label">CAC</div>
+      <div class="metric-value purple" id="cacVal">500K</div>
+      <div class="metric-unit">so'm</div>
+    </div>
+    <div class="metric highlight-teal">
+      <div class="metric-label">LTV</div>
+      <div class="metric-value teal" id="ltvVal">3M</div>
+      <div class="metric-unit">so'm</div>
+    </div>
+    <div class="metric highlight-amber">
+      <div class="metric-label">Nisbat</div>
+      <div class="metric-value amber" id="ratioVal">6x</div>
+      <div class="metric-unit">LTV/CAC</div>
+    </div>
+  </div>
+
+  <div id="resultCard" class="result-card good animate">
+    <div class="result-top">
+      <div class="result-emoji" id="resultEmoji">🚀</div>
+      <div class="result-title" id="resultTitle">Ideal biznes!</div>
+    </div>
+    <div class="result-desc" id="resultDesc">LTV CAC dan 6 baravar ko'p — marketingiz juda yaxshi ishlayapti. Reklamaga ko'proq pul tikishingiz mumkin!</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Natija zonalari</div>
+    <div class="zones">
+      <div class="zone z-danger" id="z1">
+        <div class="zone-dot"></div>
+        <div class="zone-range">≤ 2x</div>
+        <div class="zone-text">Zarar — marketing xarajatlaringizni kamaytiring</div>
+      </div>
+      <div class="zone z-warning" id="z2">
+        <div class="zone-dot"></div>
+        <div class="zone-range">3–5x</div>
+        <div class="zone-text">Yaxshi — optimizatsiya qiling</div>
+      </div>
+      <div class="zone z-good" id="z3">
+        <div class="zone-dot"></div>
+        <div class="zone-range">6–9x</div>
+        <div class="zone-text">Ideal — ko'proq pul tik!</div>
+      </div>
+      <div class="zone z-great" id="z4">
+        <div class="zone-dot"></div>
+        <div class="zone-range">10x+</div>
+        <div class="zone-text">Bozor bo'sh — maksimal tez o'ting!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Formulalar</div>
+    <div class="formula-row">
+      <div class="formula-label">CAC qanday hisoblanadi</div>
+      <div class="formula-eq">Xarajat ÷ Mijozlar</div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-label">LTV qanday hisoblanadi</div>
+      <div class="formula-eq">Narx × Xarid × Oy</div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-label">Nisbat qanday hisoblanadi</div>
+      <div class="formula-eq">LTV ÷ CAC</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function fmt(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1000) return (n/1000).toFixed(0) + 'K';
+  return Math.round(n).toString();
+}
+
+function fmtFull(n) {
+  return Math.round(n).toLocaleString('ru-RU');
+}
+
+function calc() {
+  const spend = parseFloat(document.getElementById('adSpend').value) || 0;
+  const clients = Math.max(1, parseFloat(document.getElementById('newClients').value) || 1);
+  const price = parseFloat(document.getElementById('price').value) || 0;
+  const purchases = parseFloat(document.getElementById('purchases').value) || 1;
+  const months = parseFloat(document.getElementById('months').value) || 1;
+
+  const cac = spend / clients;
+  const ltv = price * purchases * months;
+  const ratio = cac > 0 ? ltv / cac : 0;
+
+  document.getElementById('cacVal').textContent = fmt(cac);
+  document.getElementById('ltvVal').textContent = fmt(ltv);
+  document.getElementById('ratioVal').textContent = ratio.toFixed(1) + 'x';
+
+  ['z1','z2','z3','z4'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active');
+  });
+
+  const rc = document.getElementById('resultCard');
+  rc.className = 'result-card animate';
+
+  let zid, cls, emoji, title, desc;
+
+  if (ratio <= 2) {
+    zid = 'z1'; cls = 'danger';
+    emoji = '😰';
+    title = 'Biznesingiz zarar ko\'ryapti';
+    desc = `CAC (${fmtFull(cac)} so'm) LTV ga (${fmtFull(ltv)} so'm) nisbatan juda yuqori. Nisbat: ${ratio.toFixed(1)}x. Marketing xarajatlarini kamaytiring yoki narxni oshiring.`;
+  } else if (ratio <= 5) {
+    zid = 'z2'; cls = 'warning';
+    emoji = '✅';
+    title = 'Marketing yaxshi ishlayapti';
+    desc = `LTV CAC dan ${ratio.toFixed(1)} baravar ko'p — bu normal ko'rsatkich. Konversiyani yaxshilash orqali yanada ko'proq foyda olish mumkin.`;
+  } else if (ratio <= 9) {
+    zid = 'z3'; cls = 'good';
+    emoji = '🚀';
+    title = 'Ideal biznes!';
+    desc = `LTV CAC dan ${ratio.toFixed(1)} baravar ko'p — marketingiz a'lo darajada! Reklamaga ishonch bilan ko'proq pul tikishingiz mumkin.`;
+  } else {
+    zid = 'z4'; cls = 'great';
+    emoji = '💰';
+    title = 'Bozor bo\'sh — tez harakat qiling!';
+    desc = `LTV CAC dan ${ratio.toFixed(1)} baravar ko'p — bu bozor bo'shligini bildiradi. Raqobatchilar kelmasidan oldin imkon qadar ko'proq reklama qiling!`;
+  }
+
+  const z = document.getElementById(zid);
+  z.classList.add('active');
+
+  void rc.offsetWidth;
+  rc.classList.add(cls);
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+}
+
+calc();
+</script>
+</body>
+</html>
